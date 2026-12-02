@@ -27,16 +27,27 @@ Before any edit, confirm the checkout is on the host's branch:
 (`git -C ~/system-docs checkout <hostname>`); do not edit on the wrong branch.
 
 **Where this skill itself lives:** the source of truth is a git clone of this
-marketplace repo on each host, in one of two shapes depending on how the host
-wears its skills: `~/opt/personal-skill-marketplace` (clone + `install-skills.sh`
-symlinks into `~/.claude/skills` and `~/.codex/skills`), or
-`~/.claude/plugins/marketplaces/personal-skill-marketplace` (installed as a
-plugin marketplace — `slice` is one of these). Both are real clones: check
-`git -C <dir> remote -v` before editing. Never edit a copy under
-`~/.claude/plugins/cache/` — that one is generated and gets overwritten. Edit
-the clone, commit, push, and `git pull` on the other hosts (see that repo's
-README). When asked to "update my ArtRichards skills", run
-`update-skills.sh` from the clone and tell the operator to restart the agent.
+marketplace repo on each host, in one of two shapes: `~/opt/personal-skill-marketplace`
+(the documented one — clone + `install-skills.sh` symlinks into `~/.claude/skills`
+and `~/.codex/skills`), or `~/.claude/plugins/marketplaces/personal-skill-marketplace`
+(installed as a plugin marketplace). Both are real clones: check
+`git -C <dir> remote -v` before editing, and prefer whichever one
+`update-skills.sh` reports. Never edit a copy under `~/.claude/plugins/cache/` —
+that one is generated and gets overwritten. `slice` has only the `~/opt` shape
+since 2026-12-02; the stray plugin-marketplaces clone there was deleted because
+a second checkout goes stale silently and steals the `~/.claude/skills`
+symlinks when its own updater runs.
+
+**Git is SSH-only:** remotes are `git@github.com:...`, and a global
+`url."git@github.com:".insteadOf "https://github.com/"` rule rewrites any https
+URL, so no token or credential helper is needed. Never reintroduce an https
+remote.
+
+Edit the clone, commit, push, and `git pull` on the other hosts (see that repo's
+README). When asked to "update my ArtRichards skills", run `update-skills.sh`
+(`--dry-run` previews it); it locates the canonical clone itself, warns about
+duplicate checkouts, refreshes whichever install shape is present, and then you
+tell the operator to restart the agent.
 
 **Bootstrapping a new host:** `git clone git@github.com:ArtRichards/system-docs.git ~/system-docs`,
 then `git checkout -b $(hostname) main`, fill the templates with a first
