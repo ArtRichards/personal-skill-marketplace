@@ -26,13 +26,17 @@ Before any edit, confirm the checkout is on the host's branch:
 `main` or anything else, stop and fix the checkout first
 (`git -C ~/system-docs checkout <hostname>`); do not edit on the wrong branch.
 
-**Where this skill itself lives:** like every ArtRichards-authored skill, the
-source is the `~/opt/personal-skill-marketplace` clone on each host, symlinked
-into `~/.claude/skills/`. Edit it there, commit, push, and `git pull` on the
-other hosts (see that repo's README). Never edit the plugin cache copy. When
-asked to "update my ArtRichards skills", run
-`~/opt/personal-skill-marketplace/update-skills.sh` and tell the operator to
-restart the agent.
+**Where this skill itself lives:** the source of truth is a git clone of this
+marketplace repo on each host, in one of two shapes depending on how the host
+wears its skills: `~/opt/personal-skill-marketplace` (clone + `install-skills.sh`
+symlinks into `~/.claude/skills` and `~/.codex/skills`), or
+`~/.claude/plugins/marketplaces/personal-skill-marketplace` (installed as a
+plugin marketplace — `slice` is one of these). Both are real clones: check
+`git -C <dir> remote -v` before editing. Never edit a copy under
+`~/.claude/plugins/cache/` — that one is generated and gets overwritten. Edit
+the clone, commit, push, and `git pull` on the other hosts (see that repo's
+README). When asked to "update my ArtRichards skills", run
+`update-skills.sh` from the clone and tell the operator to restart the agent.
 
 **Bootstrapping a new host:** `git clone git@github.com:ArtRichards/system-docs.git ~/system-docs`,
 then `git checkout -b $(hostname) main`, fill the templates with a first
@@ -61,13 +65,19 @@ If unsure, run it — but keep edits minimal. A no-op pass is cheaper than a los
 
 ## Workflow
 
-1. **Read the current status file** — `~/system-docs/system-status.md`. It is authoritative; do not duplicate facts that already exist.
-2. **List the candidate updates** in your head from this turn's work: additions, modifications, removals. For each, decide which section it belongs in.
-3. **Edit minimally** with `Edit`/`Read` — never `Write` (no full-file rewrites; that risks clobbering existing facts).
-4. **Handle plan lifecycle** (see next section) — relocate any plan authored elsewhere this turn into `~/system-docs/`, and archive any plan completed this turn.
-5. **Refresh `INDEX.md`** (see "Index" section) — every doc in `~/system-docs/` (active + archived) must have exactly one entry; remove entries whose files no longer exist, add entries for new files, and correct any drifted descriptions.
-6. **Bump the `_Last updated:`** header line in `system-status.md` to today's date plus a one-line hint of what changed.
-7. **Commit and push to the host branch.** Re-check
+1. **Sync before reading.** `git -C ~/system-docs pull --rebase` and confirm
+   the branch check above passed, so you are editing the tip of
+   `origin/<hostname>` and not stale local content. If the working tree already
+   holds uncommitted edits that did not come from this turn, stop and report
+   them — do not commit someone else's work (Claude and Codex share the
+   checkout).
+2. **Read the current status file** — `~/system-docs/system-status.md`. It is authoritative; do not duplicate facts that already exist.
+3. **List the candidate updates** in your head from this turn's work: additions, modifications, removals. For each, decide which section it belongs in.
+4. **Edit minimally** with `Edit`/`Read` — never `Write` (no full-file rewrites; that risks clobbering existing facts).
+5. **Handle plan lifecycle** (see next section) — relocate any plan authored elsewhere this turn into `~/system-docs/`, and archive any plan completed this turn.
+6. **Refresh `INDEX.md`** (see "Index" section) — every doc in `~/system-docs/` (active + archived) must have exactly one entry; remove entries whose files no longer exist, add entries for new files, and correct any drifted descriptions.
+7. **Bump the `_Last updated:`** header line in `system-status.md` to today's date plus a one-line hint of what changed.
+8. **Commit and push to the host branch.** Re-check
    `git -C ~/system-docs branch --show-current` equals the hostname, then run
    `git -C ~/system-docs add -A && git -C ~/system-docs commit -m "<hostname>: <one-line summary of this pass>" && git -C ~/system-docs push`.
    The branch tracks `origin/<hostname>`, so a plain `push` is correct. Never
@@ -83,12 +93,13 @@ runbooks. Enforce that on every pass:
 - **New plans:** if this turn authored a plan/spec about the host (migration,
   recovery, redundancy, sudo policy, samba layout, hardware swap, etc.) and it
   landed anywhere other than `~/system-docs/`, move it there now and update
-  every reference (`~/CLAUDE.md`, `system-status.md`, other plans).
+  every reference (`INDEX.md`, `system-status.md`, and any other doc on the
+  host branch).
 - **Completed plans:** if a plan is finished or superseded, move the file to
   `~/system-docs/archive/YYYY-MM-DD/` using the completion date. Create the
   dated directory if needed (`mkdir -p`). Then update references in
-  `~/CLAUDE.md`, `system-status.md`, and any other plan that points at it.
-  Keep the top of `~/system-docs/` limited to in-flight work.
+  `INDEX.md`, `system-status.md`, and any other doc on the host branch that
+  points at it. Keep the top of `~/system-docs/` limited to in-flight work.
 - **Partial completion:** if only one sub-plan inside a multi-part document is
   done (e.g., Plan 1 of a redundancy+recovery doc), do **not** archive yet —
   note the completion inline and archive once the whole document is done.
