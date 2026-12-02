@@ -27,6 +27,16 @@ To adopt it on a host, create `~/system-docs/` with a `system-status.md` and
 point your `CLAUDE.md` at it (see the skill's SKILL.md for the conventions the
 skill enforces).
 
+### product-feedback-workflow
+
+Turns product-feedback videos, transcripts, or meeting notes into one
+evidence-backed Markdown report with prioritized findings, exact UI
+locations, and verification steps. The skill bootstraps or updates the public
+tool repo [`ArtRichards/product-feedback-workflow`](https://github.com/ArtRichards/product-feedback-workflow)
+at `~/opt/product-feedback-workflow`, loads the operator's private env file,
+and follows that repo's `WORKFLOW.md`. It does not embed credentials or
+client session data.
+
 ### create-deb
 
 Packages any script, application, or service as a Debian (`.deb`) package for
@@ -48,7 +58,8 @@ git clone git@github.com:ArtRichards/personal-skill-marketplace.git ~/opt/person
 ```
 
 **To update everything at once** (this clone, the `agent-playbook-suite` plugin for
-Claude Code and Codex, and `docs-cli`):
+Claude Code and Codex, the `product-feedback-workflow` tool clone when present,
+and `docs-cli`):
 
 ```bash
 ~/opt/personal-skill-marketplace/update-skills.sh
@@ -74,7 +85,9 @@ Skills authored by Art that live in **other** repos keep their own install path 
 not duplicated here: the agent-playbook-suite skills (`create-milestones`,
 `project-foundation`, `ship-milestone`, `simplify`, `sync-and-commit`, `docs`, …) come
 from the `ArtRichards/agent-playbook-suite` plugin via `claude plugin install`, and the
-`docs` skill also ships inside the `docs-cli` package.
+`docs` skill also ships inside the `docs-cli` package. The
+`product-feedback-workflow` plugin bootstraps its own public tool repo instead of
+vendoring it here, so updates come from `ArtRichards/product-feedback-workflow`.
 
 ### Anywhere else (marketplace install)
 
@@ -84,6 +97,7 @@ For Claude Code:
 claude plugin marketplace add ArtRichards/personal-skill-marketplace
 claude plugin install update-system-status@personal-skill-marketplace
 claude plugin install create-deb@personal-skill-marketplace
+claude plugin install product-feedback-workflow@personal-skill-marketplace
 ```
 
 For Codex:
@@ -92,6 +106,7 @@ For Codex:
 codex plugin marketplace add ArtRichards/personal-skill-marketplace --ref main
 codex plugin add update-system-status@personal-skill-marketplace
 codex plugin add create-deb@personal-skill-marketplace
+codex plugin add product-feedback-workflow@personal-skill-marketplace
 ```
 
 ## Retired plugins

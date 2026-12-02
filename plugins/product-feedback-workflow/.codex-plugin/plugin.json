@@ -1,0 +1,32 @@
+{
+  "name": "product-feedback-workflow",
+  "version": "0.1.0",
+  "description": "Turn product-feedback recordings, transcripts, or meeting notes into one evidence-backed Markdown report using the public ArtRichards/product-feedback-workflow tool.",
+  "author": {
+    "name": "Art Richards"
+  },
+  "repository": "https://github.com/ArtRichards/personal-skill-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "product-feedback",
+    "ux-research",
+    "video-analysis",
+    "documentation"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Product Feedback Workflow",
+    "shortDescription": "Turn product feedback into one evidence-backed report.",
+    "longDescription": "Bootstraps the public ArtRichards/product-feedback-workflow tool, loads private configuration from the operator's environment, and follows the tool's WORKFLOW.md to analyze recordings, transcripts, or notes into a single product-feedback-<DATE>.md report with prioritized findings and exact UI locations.",
+    "developerName": "Art Richards",
+    "category": "Productivity",
+    "capabilities": [
+      "Bootstrap and update the public product-feedback-workflow tool",
+      "Analyze product-feedback videos, transcripts, and notes",
+      "Produce one prioritized, evidence-backed Markdown report",
+      "Keep credentials and session material private"
+    ],
+    "defaultPrompt": "Use the product-feedback-workflow skill to analyze the supplied product feedback and write the single Markdown report."
+  }
+}

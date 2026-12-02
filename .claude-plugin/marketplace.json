@@ -1,6 +1,6 @@
 {
   "name": "personal-skill-marketplace",
-  "description": "ArtRichards Personal Skill Marketplace — personal host-maintenance and workflow skills for Claude Code.",
+  "description": "ArtRichards Personal Skill Marketplace \u2014 personal host-maintenance and workflow skills for Claude Code.",
   "owner": {
     "name": "Art Richards"
   },
@@ -9,7 +9,7 @@
       "name": "update-system-status",
       "source": "./plugins/update-system-status",
       "description": "Keep a host's ~/system-docs/ accurate: a living system-status record, plan/spec lifecycle with dated archive, and an INDEX.md kept in lockstep with the directory.",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "author": {
         "name": "Art Richards"
       },
@@ -35,6 +35,22 @@
         "debian",
         "packaging",
         "deb"
+      ]
+    },
+    {
+      "name": "product-feedback-workflow",
+      "source": "./plugins/product-feedback-workflow",
+      "description": "Turn product-feedback recordings, transcripts, or meeting notes into one evidence-backed Markdown report using the public ArtRichards/product-feedback-workflow tool.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Art Richards"
+      },
+      "category": "Productivity",
+      "tags": [
+        "agent-skills",
+        "product-feedback",
+        "ux-research",
+        "video-analysis"
       ]
     }
   ]

@@ -1,0 +1,8 @@
+{
+  "name": "product-feedback-workflow",
+  "description": "Turn product-feedback recordings, transcripts, or meeting notes into one evidence-backed Markdown report using the public ArtRichards/product-feedback-workflow tool.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Art Richards"
+  }
+}
