@@ -14,10 +14,11 @@ the operational runbook; the public artifacts live in
 
 | Path (in the public repo) | Installs to | Purpose |
 |---|---|---|
-| `extensions/subagent/` | `~/.pi/agent/extensions/subagent/` | `subagent` tool: isolated-context child `pi` processes |
+| `extensions/subagent/` | `~/.pi/agent/extensions/subagent/` | `subagent` tool: isolated-context child `pi` processes, plus `cli:` transports that run Claude Code / Codex directly |
+| `agents/` | `~/.pi/agent/agents/` | Agent definitions: `codex` (`cli: codex`, yolo) and `claude` (`cli: claude`) |
 | `settings.json` | `~/.pi/agent/settings.json` | default provider/model/thinking, `enabledModels` |
 | `models.json` | `~/.pi/agent/models.json` | custom provider catalog (DeepSeek on robbie) |
-| `install.sh` | — | copies the above with timestamped backups |
+| `install.sh` | — | copies the above, moving replaced files to `$PI_AGENT_DIR/.backups/` |
 
 The checkout on robbie is `~/pi-setup`. Treat the repo as source of truth; the
 `~/.pi/agent/` copies are installed artifacts (copies, not symlinks, so Pi
@@ -90,7 +91,37 @@ default tool set.
   built-in general-purpose agent.
 - There are deliberately **no canned agents or prompt templates** in this setup.
   Do not re-add the example `scout/planner/reviewer/worker` roles or
-  `/implement`-style workflows unless the operator asks.
+  `/implement`-style workflows unless the operator asks. The two shipped agents
+  (`codex`, `claude`) are transports, not roles.
+
+### Agents backed by the Claude Code / Codex CLI
+
+An agent file with `cli:` runs that CLI as the subagent instead of a child
+`pi` process. Use this when the operator wants the subagent to *be* Claude or
+Codex — the CLI's own login, model, system prompt, tools, hooks, and sandbox —
+rather than a DeepSeek Pi process shelling out to it.
+
+```markdown
+---
+name: codex
+description: Codex CLI as a full coding agent
+cli: codex          # -> codex exec --json --skip-git-repo-check --dangerously-bypass-approvals-and-sandbox -C <cwd>
+---
+```
+
+- `cli: codex` is **yolo**: no approval prompts, no sandbox. Deliberate — a
+  single-shot delegated worker has nobody to answer an approval prompt. Override
+  with `cliArgs: ["--sandbox", "workspace-write"]` to restore one.
+- `cli: claude` -> `claude -p <task> --output-format stream-json --verbose`;
+  Claude Code keeps its own permission config (`--permission-mode
+  bypassPermissions` via `cliArgs` for yolo).
+- `model:` is forwarded to the CLI; omit it to use the CLI's configured model.
+  Never pin it to a Pi provider model id.
+- Do **not** solve this by logging Pi in to Anthropic/OpenAI or by copying CLI
+  OAuth tokens into `auth.json`. The operator explicitly rejected that; the CLIs
+  own their credentials.
+- Transport code lives in `extensions/subagent/clis.ts`; spawn/parse in
+  `runCliAgent` in `index.ts`.
 
 ## Secret hygiene before any push
 
