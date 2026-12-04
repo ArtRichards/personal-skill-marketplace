@@ -123,6 +123,31 @@ cli: codex          # -> codex exec --json --skip-git-repo-check --dangerously-b
 - Transport code lives in `extensions/subagent/clis.ts`; spawn/parse in
   `runCliAgent` in `index.ts`.
 
+## Deploying to another host
+
+```bash
+# Pi, non-interactively: the installer needs a TTY and asks y/n
+curl -fsSL https://pi.dev/install.sh -o /tmp/pi-install.sh
+printf 'y\nn\nn\n' > /tmp/ans.txt
+script -qec "sh /tmp/pi-install.sh" /dev/null < /tmp/ans.txt
+
+git clone https://github.com/ArtRichards/pi-setup.git ~/pi-setup   # https: some hosts lack GH ssh
+~/pi-setup/install.sh
+# then merge credentials into ~/.pi/agent/auth.json (never in the repo), chmod 600
+```
+
+Traps learned on ivory/slice/voyager (2026-12-04):
+
+- **Redirect `</dev/null` on every `pi -p` run over ssh.** Print mode treats
+  piped stdin as extra prompt text, so a heredoc-delivered command makes the
+  agent answer your script instead of running the tool call.
+- **No TTY → the installer aborts** with "No terminal detected"; `script -qec`
+  fixes it. Answer `n` to the final "Start pi now?" or kill the TUI it spawns.
+- **No bundled `pi-node`** (nvm-based hosts like voyager): `pi` needs node on
+  PATH — install nvm LTS and keep `nvm alias default lts/*` in `.bashrc`.
+- Missing CLI = clear ENOENT failure at spawn, not a hang (voyager has `claude`
+  but no `codex`).
+
 ## Secret hygiene before any push
 
 The repo is public. Before pushing, scan the tree for the live key and generic
