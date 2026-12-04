@@ -46,6 +46,17 @@ templates for `control`, `postinst`, and `postrm`. Moved here from the former
 standalone [create-deb-skill](https://github.com/ArtRichards/create-deb-skill)
 repository.
 
+### pi-setup
+
+Operating runbook for [ArtRichards/pi-setup](https://github.com/ArtRichards/pi-setup),
+the public Pi coding-agent configuration: the general-purpose `subagent`
+extension (optional named agents, recursion guard), `settings.json`, and the
+DeepSeek model catalog. Covers install/update with `install.sh`, editing and
+smoke-testing the extension, Pi's resource discovery paths
+(`~/.pi/agent/{skills,extensions,prompts}`), and secret-safe pushes for the
+public repo. Use it when setting up Pi on a host or changing `~/.pi/agent`
+config.
+
 ## Install
 
 ### On my own hosts (the convention for every ArtRichards-authored skill)
@@ -70,8 +81,9 @@ restart the agent so the skill index reloads.
 
 `install-skills.sh` is idempotent. It symlinks every `plugins/<plugin>/skills/<skill>/`
 into `~/.claude/skills/<skill>` (and `~/.codex/skills/<skill>` when that directory
-exists), re-points stale links, and refuses to clobber a real directory. Re-run it
-after adding a plugin. To pick up changes on a host:
+exists, plus `~/.pi/agent/skills/<skill>` when `~/.pi/agent` exists), re-points stale
+links, and refuses to clobber a real directory. Re-run it after adding a plugin.
+To pick up changes on a host:
 
 ```bash
 git -C ~/opt/personal-skill-marketplace pull --ff-only
@@ -98,6 +110,7 @@ claude plugin marketplace add ArtRichards/personal-skill-marketplace
 claude plugin install update-system-status@personal-skill-marketplace
 claude plugin install create-deb@personal-skill-marketplace
 claude plugin install product-feedback-workflow@personal-skill-marketplace
+claude plugin install pi-setup@personal-skill-marketplace
 ```
 
 For Codex:
@@ -107,6 +120,7 @@ codex plugin marketplace add ArtRichards/personal-skill-marketplace --ref main
 codex plugin add update-system-status@personal-skill-marketplace
 codex plugin add create-deb@personal-skill-marketplace
 codex plugin add product-feedback-workflow@personal-skill-marketplace
+codex plugin add pi-setup@personal-skill-marketplace
 ```
 
 ## Retired plugins
@@ -120,7 +134,7 @@ codex plugin add product-feedback-workflow@personal-skill-marketplace
 - `.claude-plugin/marketplace.json` — Claude Code marketplace manifest
 - `.agents/plugins/marketplace.json` — Codex marketplace manifest
 - `update-skills.sh` — one-shot updater for every ArtRichards skill source on a host
-- `install-skills.sh` — symlinks all skills into `~/.claude/skills` / `~/.codex/skills`
+- `install-skills.sh` — symlinks all skills into `~/.claude/skills` / `~/.codex/skills` / `~/.pi/agent/skills`
 - `plugins/<plugin>/` — one directory per plugin, each with its own
   `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, and `skills/`
   payload

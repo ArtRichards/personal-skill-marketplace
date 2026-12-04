@@ -30,3 +30,8 @@ link_into() {
 }
 link_into "$HOME/.claude/skills"
 link_into "$HOME/.codex/skills"
+# Pi reads user skills from its agent dir, not ~/.claude/skills.
+if [ -d "$HOME/.pi/agent" ]; then
+  mkdir -p "$HOME/.pi/agent/skills"
+  link_into "$HOME/.pi/agent/skills"
+fi

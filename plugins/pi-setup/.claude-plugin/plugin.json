@@ -1,0 +1,8 @@
+{
+  "name": "pi-setup",
+  "description": "Install, update, or extend Art's Pi coding-agent setup (public repo ArtRichards/pi-setup): general-purpose subagent extension, settings/model catalog, secret-safe installs.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Art Richards"
+  }
+}

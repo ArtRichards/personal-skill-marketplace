@@ -1,6 +1,6 @@
 {
   "name": "personal-skill-marketplace",
-  "description": "ArtRichards Personal Skill Marketplace \u2014 personal host-maintenance and workflow skills for Claude Code.",
+  "description": "ArtRichards Personal Skill Marketplace — personal host-maintenance and workflow skills for Claude Code.",
   "owner": {
     "name": "Art Richards"
   },
@@ -51,6 +51,22 @@
         "product-feedback",
         "ux-research",
         "video-analysis"
+      ]
+    },
+    {
+      "name": "pi-setup",
+      "source": "./plugins/pi-setup",
+      "description": "Install, update, or extend Art's Pi coding-agent setup (public repo ArtRichards/pi-setup): general-purpose subagent extension, settings/model catalog, secret-safe installs.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Art Richards"
+      },
+      "category": "Productivity",
+      "tags": [
+        "agent-skills",
+        "pi",
+        "subagents",
+        "configuration"
       ]
     }
   ]

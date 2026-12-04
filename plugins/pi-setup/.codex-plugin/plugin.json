@@ -1,0 +1,31 @@
+{
+  "name": "pi-setup",
+  "version": "0.1.0",
+  "description": "Install, update, or extend Art's Pi coding-agent setup (public repo ArtRichards/pi-setup): general-purpose subagent extension, settings/model catalog, secret-safe installs.",
+  "author": {
+    "name": "Art Richards"
+  },
+  "repository": "https://github.com/ArtRichards/personal-skill-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "pi",
+    "subagents",
+    "configuration"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Pi Setup",
+    "shortDescription": "Install and maintain Art's Pi coding-agent setup.",
+    "longDescription": "pi-setup covers the public ArtRichards/pi-setup repository: installing and updating Pi's settings, model catalog, and the general-purpose subagent extension; editing and smoke-testing the extension; secret-safe pushes; and Pi's skill/extension discovery paths.",
+    "developerName": "Art Richards",
+    "category": "Productivity",
+    "capabilities": [
+      "Pi configuration install/update",
+      "General-purpose subagent usage",
+      "Extension change workflow",
+      "Secret-safe public repo hygiene"
+    ],
+    "defaultPrompt": "Install or update my Pi setup from ArtRichards/pi-setup."
+  }
+}
