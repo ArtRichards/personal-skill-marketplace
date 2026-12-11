@@ -29,6 +29,12 @@ done
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export PATH="$HOME/.local/bin:$PATH"     # pipx/npm installs, even under cron/ssh
+# cron has no login PATH; Pi (and some CLIs) are node scripts. Prefer Node 22.
+if [ -d "$HOME/.nvm/versions/node" ]; then
+  nb=$(ls -d "$HOME"/.nvm/versions/node/v22*/bin 2>/dev/null | sort -V | tail -1)
+  [ -n "$nb" ] || nb=$(ls -d "$HOME"/.nvm/versions/node/*/bin 2>/dev/null | sort -V | tail -1)
+  [ -n "$nb" ] && PATH="$nb:$PATH"
+fi
 FAILED=(); SKIPPED=()
 
 say() { [ "$QUIET" = 1 ] && return 0; printf '%s\n' "$*"; }
