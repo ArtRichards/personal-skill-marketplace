@@ -79,6 +79,21 @@ and `docs-cli`):
 Telling Claude or Codex "update my ArtRichards skills" means: run that script, then
 restart the agent so the skill index reloads.
 
+**To update every agent tool on the host**, not only the skills (`update-skills.sh`
+plus Pi itself and its extensions, Hermes and its hub skills and plugins, and the
+Claude Code and Codex CLIs):
+
+```bash
+~/opt/personal-skill-marketplace/update-agent-tooling.sh
+```
+
+Cron runs it daily at 04:17 on every host (`17 4 * * *`, log
+`~/.local/state/agent-tooling/update.log`), so a published version reaches every
+machine within a day with nobody asking. `--dry-run` prints the steps without
+changing anything; `--no-clis` skips the two app upgrades; `--no-hermes` skips the
+Hermes self-update (safe while a Hermes session is open). It exits non-zero when a
+step failed, and the other steps still run.
+
 `install-skills.sh` is idempotent. It symlinks every `plugins/<plugin>/skills/<skill>/`
 into `~/.claude/skills/<skill>` (and `~/.codex/skills/<skill>` when that directory
 exists, plus `~/.pi/agent/skills/<skill>` when `~/.pi/agent` exists), re-points stale
@@ -134,6 +149,7 @@ codex plugin add pi-setup@personal-skill-marketplace
 - `.claude-plugin/marketplace.json` — Claude Code marketplace manifest
 - `.agents/plugins/marketplace.json` — Codex marketplace manifest
 - `update-skills.sh` — one-shot updater for every ArtRichards skill source on a host
+- `update-agent-tooling.sh` — that, plus Pi, Hermes and the Claude Code/Codex CLIs; what cron runs
 - `install-skills.sh` — symlinks all skills into `~/.claude/skills` / `~/.codex/skills` / `~/.pi/agent/skills`
 - `plugins/<plugin>/` — one directory per plugin, each with its own
   `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, and `skills/`
