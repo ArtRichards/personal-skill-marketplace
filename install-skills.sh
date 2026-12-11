@@ -35,3 +35,14 @@ if [ -d "$HOME/.pi/agent" ]; then
   mkdir -p "$HOME/.pi/agent/skills"
   link_into "$HOME/.pi/agent/skills"
 fi
+# Hermes reads its own skills dirs, per profile; link under an `artrichards`
+# category so these never collide with built-in or hub skills of the same name.
+if [ -d "$HOME/.hermes" ]; then
+  mkdir -p "$HOME/.hermes/skills/artrichards"
+  link_into "$HOME/.hermes/skills/artrichards"
+  for p in "$HOME"/.hermes/profiles/*/skills; do
+    [ -d "$p" ] || continue
+    mkdir -p "$p/artrichards"
+    link_into "$p/artrichards"
+  done
+fi
