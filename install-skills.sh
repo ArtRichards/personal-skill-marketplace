@@ -46,3 +46,9 @@ if [ -d "$HOME/.hermes" ]; then
     link_into "$p/artrichards"
   done
 fi
+# Enable the repo's pre-commit manifest check in this clone, so a version
+# mismatch is caught before it reaches main (and before CI emails about it).
+if [ -d "$REPO/.githooks" ]; then
+  git -C "$REPO" config core.hooksPath .githooks
+  echo "hooks   $REPO -> .githooks (pre-commit runs scripts/validate-manifests.py)"
+fi

@@ -140,6 +140,7 @@ claude plugin marketplace add ArtRichards/personal-skill-marketplace
 claude plugin install update-system-status@personal-skill-marketplace
 claude plugin install create-deb@personal-skill-marketplace
 claude plugin install product-feedback-workflow@personal-skill-marketplace
+claude plugin install manage-hermes-config@personal-skill-marketplace
 claude plugin install pi-setup@personal-skill-marketplace
 ```
 
@@ -150,6 +151,7 @@ codex plugin marketplace add ArtRichards/personal-skill-marketplace --ref main
 codex plugin add update-system-status@personal-skill-marketplace
 codex plugin add create-deb@personal-skill-marketplace
 codex plugin add product-feedback-workflow@personal-skill-marketplace
+codex plugin add manage-hermes-config@personal-skill-marketplace
 codex plugin add pi-setup@personal-skill-marketplace
 ```
 
@@ -166,26 +168,39 @@ codex plugin add pi-setup@personal-skill-marketplace
 - `update-skills.sh` — one-shot updater for every ArtRichards skill source on a host
 - `update-agent-tooling.sh` — that, plus Pi, Hermes and the Claude Code/Codex CLIs; what cron runs
 - `install-skills.sh` — symlinks all skills into `~/.claude/skills` / `~/.codex/skills` / `~/.pi/agent/skills`
+- `scripts/validate-manifests.py` — the manifest/payload check CI and the pre-commit hook run
+- `scripts/bump-version.sh` — bump one plugin's version in all three manifests
+- `.githooks/pre-commit` — runs the validator before each commit (needs `core.hooksPath .githooks`)
 - `plugins/<plugin>/` — one directory per plugin, each with its own
   `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, and `skills/`
   payload
 
 ## Releasing
 
+The version of a plugin is declared in three places, and CI fails the push if
+they disagree — that is how `update-system-status` sat at 0.1.4 in the
+marketplace and 0.1.5 in `plugin.json`, red on every push to `main` for ten
+days. Never edit those versions by hand:
+
 1. Edit the skill payload under `plugins/<plugin>/skills/`.
-2. Bump the version in `plugins/<plugin>/.claude-plugin/plugin.json`,
-   `plugins/<plugin>/.codex-plugin/plugin.json`, and the matching entry in
-   `.claude-plugin/marketplace.json`.
-3. Run the same checks as CI (`.github/workflows/validate.yml`): JSON manifests
-   parse, every skill directory contains a `SKILL.md`, no nested `.git`
-   directories, and `claude plugin validate .` passes.
-4. Commit to `main` and add an annotated per-plugin tag
+2. Bump the version everywhere with one command:
+   `scripts/bump-version.sh <plugin> <x.y.z>`
+   (it rewrites `plugins/<plugin>/.claude-plugin/plugin.json`,
+   `plugins/<plugin>/.codex-plugin/plugin.json`, and the matching
+   `.claude-plugin/marketplace.json` entry, then runs the validator).
+3. Commit to `main` and add an annotated per-plugin tag
    `<plugin>-vX.Y.Z` matching the manifest version (e.g.
    `create-deb-v0.1.0`). The marketplace installs from `main`; tags are
    release markers for history and rollback. (The repo-wide `v0.1.0` tag
    predates the second plugin.)
-5. Push, then run `~/opt/personal-skill-marketplace/update-skills.sh` on every
+4. Push, then run `~/opt/personal-skill-marketplace/update-skills.sh` on every
    host listed under Install.
+
+Adding or removing a plugin also means editing both marketplace manifests
+(`.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json`).
+`scripts/validate-manifests.py` is the single definition of "valid": CI runs
+it, and `.githooks/pre-commit` runs it before each local commit
+(`git config core.hooksPath .githooks`, which `install-skills.sh` sets).
 
 ## License
 
