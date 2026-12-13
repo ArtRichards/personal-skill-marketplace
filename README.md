@@ -94,6 +94,26 @@ changing anything; `--no-clis` skips the two app upgrades; `--no-hermes` skips t
 Hermes self-update (safe while a Hermes session is open). It exits non-zero when a
 step failed, and the other steps still run.
 
+**The `agent-playbook-suite` plugin can update faster than the daily pass.** Its
+publishing repo is its own marketplace, so `playbook-plugin-sync.sh` compares the
+version published at
+`raw.githubusercontent.com/ArtRichards/agent-playbook-suite/main/.claude-plugin/marketplace.json`
+with the Claude Code and Codex installs on this host and updates only when it is
+behind:
+
+```bash
+~/opt/personal-skill-marketplace/playbook-plugin-sync.sh           # sync now
+~/opt/personal-skill-marketplace/playbook-plugin-sync.sh --check   # exit 1 when behind
+```
+
+Cron runs it every five minutes (`*/5 * * * *`, quiet unless it changes or fails,
+log `~/.local/state/agent-tooling/playbook-sync.log`), so a version merged on
+GitHub reaches every host within five minutes instead of within a day. It never
+installs the plugin where it is absent and never touches credentials. The daily
+`update-agent-tooling.sh` pass remains the fallback if the poller is not
+scheduled. Start a new agent session (or restart Claude Code / Codex) to load the
+new skills.
+
 `install-skills.sh` is idempotent. It symlinks every `plugins/<plugin>/skills/<skill>/`
 into `~/.claude/skills/<skill>` (and `~/.codex/skills/<skill>` when that directory
 exists, plus `~/.pi/agent/skills/<skill>` when `~/.pi/agent` exists), re-points stale
