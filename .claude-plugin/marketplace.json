@@ -54,6 +54,23 @@
       ]
     },
     {
+      "name": "manage-hermes-config",
+      "source": "./plugins/manage-hermes-config",
+      "description": "Declare Hermes config changes in ~/salt-tooling and apply them, so the loaded skill set and config can be reproduced or restored instead of drifting with the live file.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Art Richards"
+      },
+      "category": "Productivity",
+      "tags": [
+        "agent-skills",
+        "hermes",
+        "salt",
+        "configuration",
+        "homelab"
+      ]
+    },
+    {
       "name": "pi-setup",
       "source": "./plugins/pi-setup",
       "description": "Install, update, or extend Art's Pi coding-agent setup (public repo ArtRichards/pi-setup): general-purpose subagent extension, settings/model catalog, secret-safe installs.",

@@ -1,0 +1,8 @@
+{
+  "name": "manage-hermes-config",
+  "description": "Declare Hermes config changes in ~/salt-tooling and apply them, so any skills/config state can be reproduced or restored instead of drifting with the live file.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Art Richards"
+  }
+}

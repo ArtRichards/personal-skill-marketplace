@@ -1,0 +1,32 @@
+{
+  "name": "manage-hermes-config",
+  "version": "0.1.0",
+  "description": "Declare Hermes config changes in ~/salt-tooling and apply them, so any skills/config state can be reproduced or restored instead of drifting with the live file.",
+  "author": {
+    "name": "Art Richards"
+  },
+  "repository": "https://github.com/ArtRichards/personal-skill-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "hermes",
+    "salt",
+    "configuration",
+    "homelab"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Manage Hermes Config",
+    "shortDescription": "Change Hermes config through Salt, not the live file.",
+    "longDescription": "manage-hermes-config keeps Hermes' loaded skill set and configuration reproducible: the declared state lives in ~/salt-tooling/etc/hermes-skills.json, is applied by bin/hermes-skills and the tooling.hermes_skills Salt state, and can be restored at any time. It also defines where a durable skill belongs (the personal skill marketplace) versus a host-local agent-created skill.",
+    "developerName": "Art Richards",
+    "category": "Productivity",
+    "capabilities": [
+      "Declared Hermes skills/config state",
+      "Enable and disable skills reproducibly",
+      "Restore a known config state",
+      "Place durable skills in the marketplace"
+    ],
+    "defaultPrompt": "Change Hermes' skills config the Salt-declared way: edit etc/hermes-skills.json, apply tooling.hermes_skills, verify with bin/hermes-skills --check."
+  }
+}

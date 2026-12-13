@@ -46,6 +46,16 @@ templates for `control`, `postinst`, and `postrm`. Moved here from the former
 standalone [create-deb-skill](https://github.com/ArtRichards/create-deb-skill)
 repository.
 
+### manage-hermes-config
+
+Makes Hermes' own configuration reproducible. The declared state lives in the
+Salt repo (`~/salt-tooling/etc/hermes-skills.json`), is applied by
+`bin/hermes-skills` and the `tooling.hermes_skills` state, and can be restored
+at any time — so a change to which skills Hermes loads is a committed
+declaration, not a live edit that the next apply reverts. It also draws the line
+between a durable skill (this marketplace, symlinked into Hermes) and a
+host-local one created by the agent.
+
 ### pi-setup
 
 Operating runbook for [ArtRichards/pi-setup](https://github.com/ArtRichards/pi-setup),
