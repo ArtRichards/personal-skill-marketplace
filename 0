@@ -1,0 +1,9 @@
+{
+  "behind": false,
+  "checked_at": "2026-12-13T08:36:12Z",
+  "claude": "0.14.1",
+  "codex": "0.14.1",
+  "host": "robbie",
+  "plugin": "agent-playbook-suite",
+  "published": "0.14.1"
+}

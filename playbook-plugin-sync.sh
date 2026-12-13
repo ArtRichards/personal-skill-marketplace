@@ -51,6 +51,33 @@ ver_gt() { # ver_gt A B -> A strictly newer than B
   [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -1)" = "$1" ]
 }
 
+# The dashboard reads this: it is how fleetd learns what "current" means for a
+# plugin that the fleet does not manage itself.
+write_state() { # write_state published claude codex behind
+  local tmp="$STATE_DIR/playbook.json.tmp.$$"
+  python3 - "$PLUGIN" "$1" "$2" "$3" "$4" "$tmp" <<'PY'
+import json, socket, sys, time
+plugin, published, claude, codex, behind, path = sys.argv[1:7]
+payload = {
+    "plugin": plugin,
+    "published": published,
+    "claude": claude,
+    "codex": codex,
+    "behind": behind == "1",
+    "host": socket.gethostname(),
+    "checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+}
+with open(path, "w") as fh:
+    json.dump(payload, fh, indent=2, sort_keys=True)
+PY
+  if [ -s "$tmp" ]; then
+    mv -f "$tmp" "$STATE_DIR/playbook.json" 2>/dev/null && return 0
+  fi
+  rm -f "$tmp"
+  log "warn: could not write $STATE_DIR/playbook.json"
+  return 1
+}
+
 published_version() {
   local body
   body=$(curl -fsS --max-time 15 --retry 2 --retry-delay 1 "$RAW" 2>/dev/null) || return 1
@@ -139,14 +166,17 @@ main() {
 
   if [ "$CHECK" = 1 ]; then
     if [ "$need_claude$need_codex" = "00" ]; then
+      write_state "$want" "$claude_now" "$codex_now" 0
       say "agent-playbook-suite: current at $want (claude=$claude_now codex=$codex_now)"
       return 0
     fi
+    write_state "$want" "$claude_now" "$codex_now" 1
     say "agent-playbook-suite: behind published $want (claude=$claude_now codex=$codex_now)"
     return 1
   fi
 
   if [ "$need_claude$need_codex" = "00" ]; then
+    write_state "$want" "$claude_now" "$codex_now" 0
     [ "$QUIET" = 1 ] || say "agent-playbook-suite: current at $want"
     return 0
   fi
@@ -177,8 +207,10 @@ main() {
   fi
 
   if [ "$rc" = 0 ]; then
+    write_state "$want" "$claude_now" "$codex_now" 0
     report "$old" "$claude_now" "$codex_now"
   else
+    write_state "$want" "$claude_now" "$codex_now" 1
     say "agent-playbook-suite: update to $want did not take (claude=$claude_now codex=$codex_now); see $LOG"
   fi
   return "$rc"
