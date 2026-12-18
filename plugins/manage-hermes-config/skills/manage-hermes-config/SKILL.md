@@ -50,6 +50,33 @@ A manual `hermes config set skills.disabled '…'` is legitimate for a quick
 experiment; it loses to the next apply by design. Declare it in the JSON when it
 should survive.
 
+## Enable or disable a toolset for a platform
+
+Toolset selection is a saved per-platform allowlist: `platform_toolsets.<platform>`
+in config.yaml. A saved list is authoritative — only the listed toolsets resolve,
+and an unlisted toolset is never loaded even when its backend is healthy. When the
+key is absent, the platform falls back to its default bundle (`hermes-cli` for cli,
+which includes `web`, `todo`, etc.). There is no on-demand loading: deferred tool
+search only offers tools already enabled in the session, and enabled MCP servers
+merge in independently of the list (so an MCP tool can be visible while a core
+toolset is off).
+
+`hermes tools enable <toolset> --platform cli` works non-interactively; the bare
+`hermes tools` picker and `hermes tools --summary` need a TTY, while `hermes tools
+list` prints enabled/disabled state piped. Read the result back with
+`hermes config get platform_toolsets.cli`: the enable command rewrites the saved
+list from the effective set, so plugin toolsets that were only implicitly enabled
+can be added alongside the one you asked for. Remove the strays with
+`hermes config set platform_toolsets.cli '["file","skills","terminal","vision","web"]'`
+(a JSON list works as the value). Toolset changes take effect at the next session
+start, not mid-session.
+
+To judge which disabled toolsets would actually work, run `hermes doctor` and read
+the Tool Availability block (✓ = usable, ⚠ = missing dependency/key). A ✓ backend
+is not sufficient on its own: some tools have separate config switches, e.g. the
+`memory` toolset produces nothing unless `memory.memory_enabled` or
+`memory.user_profile_enabled` is true.
+
 ## Add a skill that must survive
 
 Only one of the two homes is durable:

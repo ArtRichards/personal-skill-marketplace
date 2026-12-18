@@ -26,6 +26,13 @@ Before any edit, confirm the checkout is on the host's branch:
 `main` or anything else, stop and fix the checkout first
 (`git -C ~/system-docs checkout <hostname>`); do not edit on the wrong branch.
 
+**Remote hosts:** if the host touched this turn is reached over SSH
+(`ssh <host> ...`), run the entire pass on that host — inspect/edit its
+`~/system-docs`, confirm its checkout is on `<hostname>`, and commit/push from
+there. The local `~/system-docs` belongs to the machine you are sitting on and
+tracks a different host's branch and facts; editing it for a remote host would
+put facts on the wrong branch.
+
 **Where this skill itself lives:** the source of truth is a git clone of this
 marketplace repo on each host, in one of two shapes: `~/opt/personal-skill-marketplace`
 (the documented one — clone + `install-skills.sh` symlinks into `~/.claude/skills`
